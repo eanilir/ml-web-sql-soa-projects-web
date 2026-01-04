@@ -1,0 +1,13 @@
+@model ileriWebProje.Models.Property
+
+<div class="card mb-3">
+    <div class="card-body">
+        <h5 class="card-title">@Model.Title</h5>
+        <p class="card-text">
+            <strong>Bölge:</strong> @Model.Region<br/>
+            <strong>Fiyat:</strong> @Model.Price.ToString("C2", new System.Globalization.CultureInfo("en-US"))<br/>
+            <strong>Açıklama:</strong> @(string.IsNullOrEmpty(Model.Description) ? "-" : Model.Description)
+        </p>
+        <a href="/Property/Details/@Model.Id" class="btn btn-primary btn-sm">Detaylar</a>
+    </div>
+</div>

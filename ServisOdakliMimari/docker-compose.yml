@@ -1,0 +1,115 @@
+version: '3.8'
+
+services:
+  # MySQL Database
+  mysql:
+    image: mysql:8.0
+    container_name: realestate_db
+    environment:
+      MYSQL_ROOT_PASSWORD: mysql2024
+      MYSQL_DATABASE: RealEstateDB
+      MYSQL_USER: mysql
+      MYSQL_PASSWORD: mysql2024
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ../Veritabani/schema.sql:/docker-entrypoint-initdb.d/1-schema.sql
+      - ../Veritabani/stored_procedures.sql:/docker-entrypoint-initdb.d/2-stored_procedures.sql
+      - ../Veritabani/views.sql:/docker-entrypoint-initdb.d/3-views.sql
+      - ../Veritabani/functions.sql:/docker-entrypoint-initdb.d/4-functions.sql
+      - ../Veritabani/sample_data.sql:/docker-entrypoint-initdb.d/5-sample_data.sql
+    command: --default-authentication-plugin=mysql_native_password
+    networks:
+      - realestate_network
+
+  # API Gateway
+  api-gateway:
+    build: ./api-gateway
+    container_name: realestate_gateway
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - PORT=3000
+      - PROPERTY_SERVICE_URL=http://property-service:3001
+    depends_on:
+      - property-service
+    networks:
+      - realestate_network
+
+  # Property Service
+  property-service:
+    build: ./services/property-service
+    container_name: realestate_property_service
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=development
+      - PORT=3001
+      - DB_HOST=mysql
+      - DB_PORT=3306
+      - DB_NAME=RealEstateDB
+      - DB_USER=mysql
+      - DB_PASSWORD=mysql2024
+      - DB_DIALECT=mysql
+    depends_on:
+      - mysql
+    networks:
+      - realestate_network
+
+  # (Minimal) Only Property Service is built under services/
+
+  # SOAP Service
+  soap-service:
+    build: ./integration/soap-service
+    container_name: realestate_soap
+    ports:
+      - "8001:8001"
+    environment:
+      - NODE_ENV=development
+      - PORT=8001
+      - PROPERTY_SERVICE_URL=http://property-service:3001
+    depends_on:
+      - property-service
+    networks:
+      - realestate_network
+
+  # gRPC Service
+  grpc-service:
+    build: ./integration/grpc-service
+    container_name: realestate_grpc
+    ports:
+      - "50051:50051"
+    environment:
+      - NODE_ENV=development
+      - PORT=50051
+      - DB_HOST=mysql
+      - DB_PORT=3306
+      - DB_NAME=RealEstateDB
+      - DB_USER=mysql
+      - DB_PASSWORD=mysql2024
+    depends_on:
+      - mysql
+    networks:
+      - realestate_network
+
+  # Frontend (Vue.js)
+  frontend:
+    build: ./frontend
+    container_name: realestate_frontend
+    ports:
+      - "8080:8080"
+    environment:
+      - VUE_APP_API_URL=http://localhost:3000
+    depends_on:
+      - api-gateway
+    networks:
+      - realestate_network
+
+volumes:
+  mysql_data:
+
+networks:
+  realestate_network:
+    driver: bridge

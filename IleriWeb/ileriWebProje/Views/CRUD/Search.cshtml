@@ -1,0 +1,376 @@
+@model List<ileriWebProje.Models.Property>
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "İlan Arama";
+}
+<div class="container mt-4">
+    <h2>İlan Arama</h2>
+    <form method="get" class="mb-4" action="/CRUD/Search">
+        <div class="input-group">
+            <input type="text" name="q" placeholder="Bölge ya da ID" class="form-control" value="@Convert.ToString(ViewData["Query"])" />
+            <button type="submit" class="btn btn-primary">Ara</button>
+            <a href="/CRUD/Dashboard" class="btn btn-secondary">Geri</a>
+        </div>
+    </form>
+
+    <h3>Sonuçlar (@ViewData["Count"] adet)</h3>
+    @if (Model != null && Model.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-striped table-bordered">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Bölge</th>
+                        <th>Binadaki Konut Sayısı</th>
+                        <th>Binadaki Toplam Birim Sayısı</th>
+                        <th>Price (USD)</th>
+                        <th style="min-width: 150px;">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var prop in Model)
+                {
+                    <tr>
+                        <td>@prop.Id</td>
+                        <td>@prop.Region</td>
+                        <td>@prop.ResidentialUnits</td>
+                        <td>@prop.TotalUnits</td>
+                        <td>@prop.Price.ToString("C2", new System.Globalization.CultureInfo("en-US"))</td>
+                        <td class="text-nowrap">
+                            <button type="button" class="btn btn-warning btn-sm mb-1"
+                                    data-id="@prop.Id"
+                                    data-region="@prop.Region"
+                                    data-price="@prop.Price.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)"
+                                    data-residentialunits="@prop.ResidentialUnits"
+                                    data-totalunits="@prop.TotalUnits"
+                                    data-binakategorisi="@prop.BinaKategorisi"
+                                    data-vergisinifi="@prop.VergiSinifi"
+                                    data-areasqm="@(prop.AreaSqm?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "")"
+                                    data-roomcount="@(prop.RoomCount?.ToString() ?? "")"
+                                    data-bathroomcount="@(prop.BathroomCount?.ToString() ?? "")"
+                                    data-floornumber="@(prop.FloorNumber?.ToString() ?? "")"
+                                    data-buildingage="@(prop.BuildingAge?.ToString() ?? "")"
+                                    data-hasparking="@(prop.HasParking ? "true" : "false")"
+                                    data-haselevator="@(prop.HasElevator ? "true" : "false")"
+                                    data-address="@(prop.Address ?? "")"
+                                    data-createdat="@prop.CreatedAt.ToString("o")"
+                                    onclick="editProperty(this)">Güncelle</button>
+                            <form method="post" action="/CRUD/Delete/@prop.Id" style="display:inline;">
+                                <button type="submit" class="btn btn-danger btn-sm mb-1" onclick="return confirm('Bu ilanı silmek istediğinizden emin misiniz?')">Sil</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">Sonuç bulunamadı.</div>
+    }
+</div>
+
+<div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-warning">
+                <h5 class="modal-title">UPDATE - İlan Düzenle</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" action="/CRUD/Update">
+                <input type="hidden" name="Id" id="editId" />
+                <input type="hidden" name="CreatedAt" id="editCreatedAt" />
+                <input type="hidden" name="Title" id="editTitle" />
+                <input type="hidden" name="Description" id="editDescription" />
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Bölge</label>
+                        <input type="text" class="form-control" name="Region" id="editRegion" />
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Binadaki Konut Sayısı</label>
+                                <input type="number" step="1" min="0" class="form-control" name="ResidentialUnits" id="editResidentialUnits" />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Binadaki Toplam Birim Sayısı</label>
+                                <input type="number" step="1" min="0" class="form-control" name="TotalUnits" id="editTotalUnits" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Bina Kategorisi</label>
+                        <select class="form-control" name="BinaKategorisi" id="editBinaKategorisi">
+                            <option value="">Seçiniz</option>
+                            <option value="D4">D4</option>
+                            <option value="H3">H3</option>
+                            <option value="R4">R4</option>
+                            <option value="RH">RH</option>
+                            <option value="Other">Diğer</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Vergi Sınıfı</label>
+                        <select class="form-control" name="VergiSinifi" id="editVergiSinifi">
+                            <option value="">Seçiniz</option>
+                            <option value="0">0</option>
+                            <option value="4">4</option>
+                            <option value="Other">Diğer</option>
+                        </select>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Alan (m²)</label>
+                                <input type="number" step="0.01" min="0" class="form-control" name="AreaSqm" id="editAreaSqm" />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Oda Sayısı</label>
+                                <input type="number" step="1" min="0" class="form-control" name="RoomCount" id="editRoomCount" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Banyo Sayısı</label>
+                                <input type="number" step="1" min="0" class="form-control" name="BathroomCount" id="editBathroomCount" />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Kat Numarası</label>
+                                <input type="number" step="1" min="0" class="form-control" name="FloorNumber" id="editFloorNumber" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Bina Yaşı</label>
+                                <input type="number" step="1" min="0" class="form-control" name="BuildingAge" id="editBuildingAge" />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Özellikler</label>
+                                <div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="checkbox" name="HasParking" id="editHasParking" value="true" />
+                                        <label class="form-check-label" for="editHasParking">Otopark</label>
+                                    </div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="checkbox" name="HasElevator" id="editHasElevator" value="true" />
+                                        <label class="form-check-label" for="editHasElevator">Asansör</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Adres</label>
+                        <input type="text" class="form-control" name="Address" id="editAddress" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Tahmini Fiyat (AI)</label>
+                        <div class="input-group">
+                            <input type="number" step="0.01" class="form-control" id="editPredictedPrice" readonly />
+                            <button type="button" class="btn btn-outline-secondary" id="useEditPredictedBtn">Tahmini Fiyatı Kullan</button>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Fiyat (USD)</label>
+                        <input type="number" step="0.01" inputmode="decimal" lang="en" class="form-control" name="Price" id="editPrice" required />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                    <button type="submit" class="btn btn-warning">Güncelle (UPDATE)</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function editProperty(btn) {
+    document.getElementById('editId').value = btn.dataset.id;
+    document.getElementById('editRegion').value = btn.dataset.region;
+    document.getElementById('editPrice').value = btn.dataset.price;
+    document.getElementById('editCreatedAt').value = btn.dataset.createdat;
+    document.getElementById('editResidentialUnits').value = btn.dataset.residentialunits || 0;
+    document.getElementById('editTotalUnits').value = btn.dataset.totalunits || 0;
+    document.getElementById('editBinaKategorisi').value = btn.dataset.binakategorisi || '';
+    document.getElementById('editVergiSinifi').value = btn.dataset.vergisinifi || '';
+    
+    const areaSqmEl = document.getElementById('editAreaSqm');
+    const roomCountEl = document.getElementById('editRoomCount');
+    const bathroomCountEl = document.getElementById('editBathroomCount');
+    const floorNumberEl = document.getElementById('editFloorNumber');
+    const buildingAgeEl = document.getElementById('editBuildingAge');
+    const hasParkingEl = document.getElementById('editHasParking');
+    const hasElevatorEl = document.getElementById('editHasElevator');
+    const addressEl = document.getElementById('editAddress');
+    
+    if (areaSqmEl) areaSqmEl.value = btn.dataset.areasqm || '';
+    if (roomCountEl) roomCountEl.value = btn.dataset.roomcount || '';
+    if (bathroomCountEl) bathroomCountEl.value = btn.dataset.bathroomcount || '';
+    if (floorNumberEl) floorNumberEl.value = btn.dataset.floornumber || '';
+    if (buildingAgeEl) buildingAgeEl.value = btn.dataset.buildingage || '';
+    if (hasParkingEl) hasParkingEl.checked = btn.dataset.hasparking === 'true';
+    if (hasElevatorEl) hasElevatorEl.checked = btn.dataset.haselevator === 'true';
+    if (addressEl) addressEl.value = btn.dataset.address || '';
+    
+    const modal = new bootstrap.Modal(document.getElementById('editModal'));
+    modal.show();
+    setTimeout(() => {
+        if (typeof applyEditPrediction === 'function') {
+            applyEditPrediction(false);
+        }
+    }, 100);
+}
+
+const editRu = document.getElementById('editResidentialUnits');
+const editTu = document.getElementById('editTotalUnits');
+const editBinaKat = document.getElementById('editBinaKategorisi');
+const editVergiSin = document.getElementById('editVergiSinifi');
+const editPredicted = document.getElementById('editPredictedPrice');
+const editPriceInput = document.getElementById('editPrice');
+const useEditPredictedBtn = document.getElementById('useEditPredictedBtn');
+
+function normalizePriceValue(raw) {
+    if (!raw) return '';
+    const trimmed = raw.trim();
+    const lastSep = Math.max(trimmed.lastIndexOf(','), trimmed.lastIndexOf('.'));
+    if (lastSep === -1) return trimmed.replace(/[^0-9]/g, '');
+    const intPart = trimmed.slice(0, lastSep).replace(/[^0-9]/g, '');
+    const decPart = trimmed.slice(lastSep + 1).replace(/[^0-9]/g, '');
+    return decPart ? `${intPart}.${decPart}` : intPart;
+}
+
+function normalizePriceInput(input) {
+    if (!input) return;
+    const normalized = normalizePriceValue(input.value);
+    const parsed = parseFloat(normalized);
+    if (!isNaN(parsed) && isFinite(parsed)) {
+        input.value = parsed.toFixed(2);
+    }
+}
+
+let editPredictTimeout;
+async function applyEditPrediction(fillPrice) {
+    const ruv = parseFloat((editRu && editRu.value) ? editRu.value : '0');
+    const tuv = parseFloat((editTu && editTu.value) ? editTu.value : '0');
+    const binaKatv = (editBinaKat && editBinaKat.value) ? editBinaKat.value : '';
+    const vergiSinv = (editVergiSin && editVergiSin.value) ? editVergiSin.value : '';
+    const areaSqmEl = document.getElementById('editAreaSqm');
+    const roomCountEl = document.getElementById('editRoomCount');
+    const bathroomCountEl = document.getElementById('editBathroomCount');
+    const floorNumberEl = document.getElementById('editFloorNumber');
+    const buildingAgeEl = document.getElementById('editBuildingAge');
+    const hasParkingEl = document.getElementById('editHasParking');
+    const hasElevatorEl = document.getElementById('editHasElevator');
+    
+    const areaSqm = areaSqmEl ? parseFloat(areaSqmEl.value || '0') : null;
+    const roomCount = roomCountEl ? parseInt(roomCountEl.value || '0') : null;
+    const bathroomCount = bathroomCountEl ? parseInt(bathroomCountEl.value || '0') : null;
+    const floorNumber = floorNumberEl ? parseInt(floorNumberEl.value || '0') : null;
+    const buildingAge = buildingAgeEl ? parseInt(buildingAgeEl.value || '0') : null;
+    const hasParking = hasParkingEl ? hasParkingEl.checked : null;
+    const hasElevator = hasElevatorEl ? hasElevatorEl.checked : null;
+    
+    const baseValue = 200000;
+    const unitValue = tuv * 150000;
+    const residentialBonus = ruv * 100000;
+    const areaBonus = (areaSqm || 0) * 2000;
+    const roomBonus = (roomCount || 0) * 50000;
+    const bathroomBonus = (bathroomCount || 0) * 30000;
+    const floorBonus = (floorNumber || 0) * 5000;
+    const buildingAgePenalty = (buildingAge || 0) * 2000;
+    const parkingBonus = hasParking ? 50000 : 0;
+    const elevatorBonus = hasElevator ? 30000 : 0;
+    const fallback = Math.max(100000, baseValue + unitValue + residentialBonus + areaBonus + roomBonus + bathroomBonus + floorBonus - buildingAgePenalty + parkingBonus + elevatorBonus);
+    
+    let url = `/CRUD/PredictPrice?residentialUnits=${encodeURIComponent(ruv)}&totalUnits=${encodeURIComponent(tuv)}&age=${encodeURIComponent(buildingAge ?? 0)}&buildingClass=${encodeURIComponent(binaKatv)}&taxClass=${encodeURIComponent(vergiSinv)}`;
+    if (areaSqm !== null && areaSqm > 0) url += `&areaSqm=${encodeURIComponent(areaSqm)}`;
+    if (roomCount !== null && roomCount > 0) url += `&roomCount=${encodeURIComponent(roomCount)}`;
+    if (bathroomCount !== null && bathroomCount > 0) url += `&bathroomCount=${encodeURIComponent(bathroomCount)}`;
+    if (floorNumber !== null && floorNumber > 0) url += `&floorNumber=${encodeURIComponent(floorNumber)}`;
+    if (buildingAge !== null && buildingAge > 0) url += `&buildingAge=${encodeURIComponent(buildingAge)}`;
+    if (hasParking !== null) url += `&hasParking=${encodeURIComponent(hasParking)}`;
+    if (hasElevator !== null) url += `&hasElevator=${encodeURIComponent(hasElevator)}`;
+    
+    try {
+        const res = await fetch(url);
+        if (!res.ok) {
+            const val = fallback.toFixed(2);
+            if (editPredicted) editPredicted.value = val;
+            if (fillPrice && editPriceInput) editPriceInput.value = val;
+            return;
+        }
+        const data = await res.json();
+        if (data.error) {
+            alert(data.error);
+            if (editPredicted) editPredicted.value = '0.00';
+            if (fillPrice && editPriceInput) editPriceInput.value = '';
+            return;
+        }
+        const serverVal = (data && typeof data.price === 'number') ? data.price : 0;
+        const useVal = (serverVal > 0 && !isNaN(serverVal) && isFinite(serverVal)) ? serverVal : fallback;
+        const val = useVal.toFixed(2);
+        if (editPredicted) editPredicted.value = val;
+        if (fillPrice && editPriceInput) editPriceInput.value = val;
+    } catch (e) {
+        const val = fallback.toFixed(2);
+        if (editPredicted) editPredicted.value = val;
+        if (fillPrice && editPriceInput) editPriceInput.value = val;
+    }
+}
+
+function scheduleEditPredict() {
+    clearTimeout(editPredictTimeout);
+    editPredictTimeout = setTimeout(() => applyEditPrediction(false), 250);
+}
+
+if (editRu && editTu) {
+    editRu.addEventListener('input', scheduleEditPredict);
+    editTu.addEventListener('input', scheduleEditPredict);
+}
+if (editBinaKat) editBinaKat.addEventListener('change', scheduleEditPredict);
+if (editVergiSin) editVergiSin.addEventListener('change', scheduleEditPredict);
+
+const areaSqmEl = document.getElementById('editAreaSqm');
+const roomCountEl = document.getElementById('editRoomCount');
+const bathroomCountEl = document.getElementById('editBathroomCount');
+const floorNumberEl = document.getElementById('editFloorNumber');
+const buildingAgeEl = document.getElementById('editBuildingAge');
+const hasParkingEl = document.getElementById('editHasParking');
+const hasElevatorEl = document.getElementById('editHasElevator');
+
+if (areaSqmEl) areaSqmEl.addEventListener('input', scheduleEditPredict);
+if (roomCountEl) roomCountEl.addEventListener('input', scheduleEditPredict);
+if (bathroomCountEl) bathroomCountEl.addEventListener('input', scheduleEditPredict);
+if (floorNumberEl) floorNumberEl.addEventListener('input', scheduleEditPredict);
+if (buildingAgeEl) buildingAgeEl.addEventListener('input', scheduleEditPredict);
+if (hasParkingEl) hasParkingEl.addEventListener('change', scheduleEditPredict);
+if (hasElevatorEl) hasElevatorEl.addEventListener('change', scheduleEditPredict);
+
+if (useEditPredictedBtn) {
+    useEditPredictedBtn.addEventListener('click', () => {
+        if (!editPriceInput) return;
+        applyEditPrediction(true);
+    });
+}
+
+const editFormEl = document.querySelector('#editModal form');
+if (editFormEl) {
+    editFormEl.addEventListener('submit', () => normalizePriceInput(editPriceInput));
+}
+</script>

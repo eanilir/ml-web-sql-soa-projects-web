@@ -1,0 +1,42 @@
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Anasayfa";
+}
+
+@model IEnumerable<ileriWebProje.Models.Property>
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <h1>İlan Sitesine Hoş Geldiniz</h1>
+            <p class="lead">En güncel emlak ilanlarını burada bulabilirsiniz.</p>
+
+            <div class="alert alert-info">
+                <strong>Hoşgeldin, @Context.Session.GetString("Username")!</strong><br/>
+                @if (Context.Session.GetString("Role") == "Admin")
+                {
+                    <a href="/CRUD/Dashboard" class="btn btn-success btn-sm">Admin Paneline Git</a>
+                }
+                <a href="/Property/Search" class="btn btn-primary btn-sm">İlan Ara</a>
+                <a href="/Account/Logout" class="btn btn-danger btn-sm">Çıkış Yap</a>
+            </div>
+
+            <h3>Aktif İlanlar</h3>
+            @if (Model != null && Model.Any())
+            {
+                <div class="row">
+                    @foreach (var prop in Model)
+                    {
+                        <div class="col-md-6">
+                            <partial name="_PropertyCard" model="prop" />
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-warning">Henüz ilan yok.</div>
+            }
+        </div>
+    </div>
+</div>

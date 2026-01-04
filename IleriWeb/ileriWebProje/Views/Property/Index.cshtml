@@ -1,0 +1,32 @@
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "İlan Listesi";
+}
+
+@model IEnumerable<ileriWebProje.Models.Property>
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-12">
+            <h1>İlan Listesi</h1>
+            
+            @if (Model != null && Model.Any())
+            {
+                <div class="row">
+                    @foreach (var prop in Model)
+                    {
+                        <div class="col-md-4">
+                            <partial name="_PropertyCard" model="prop" />
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-warning">İlan bulunamadı.</div>
+            }
+
+            <a href="/Home/Index" class="btn btn-secondary">Geri Dön</a>
+        </div>
+    </div>
+</div>

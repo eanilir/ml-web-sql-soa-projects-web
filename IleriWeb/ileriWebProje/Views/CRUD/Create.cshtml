@@ -1,0 +1,132 @@
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Yeni İlan Ekle";
+}
+
+<div class="container mt-4">
+    <h2>Yeni İlan Ekle</h2>
+    <form method="post" action="/CRUD/Create">
+        <input type="hidden" name="Title" value="" />
+        <div class="mb-3">
+            <label class="form-label">Bölge</label>
+            <input type="text" class="form-control" name="Region" id="createRegion" placeholder="MidtownWest" />
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label class="form-label">Binadaki Konut Sayısı</label>
+                    <input type="number" step="1" min="0" class="form-control" name="ResidentialUnits" id="createResidentialUnits" />
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label class="form-label">Binadaki Toplam Birim Sayısı</label>
+                    <input type="number" step="1" min="0" class="form-control" name="TotalUnits" id="createTotalUnits" />
+                </div>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Bina Kategorisi</label>
+            <select class="form-control" name="BinaKategorisi" id="createBinaKategorisi">
+                <option value="">Seçiniz</option>
+                <option value="D4">D4</option>
+                <option value="H3">H3</option>
+                <option value="R4">R4</option>
+                <option value="RH">RH</option>
+                <option value="Other">Diğer</option>
+            </select>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Vergi Sınıfı</label>
+            <select class="form-control" name="VergiSinifi" id="createVergiSinifi">
+                <option value="">Seçiniz</option>
+                <option value="0">0</option>
+                <option value="4">4</option>
+                <option value="Other">Diğer</option>
+            </select>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Tahmini Fiyat (AI)</label>
+            <div class="input-group">
+                <input type="number" step="0.01" class="form-control" id="predictedPrice" placeholder="Değerleri girin" readonly />
+                <button type="button" class="btn btn-outline-secondary" id="usePredictedBtn">Tahmini Fiyatı Kullan</button>
+            </div>
+            <small class="text-muted">Değerleri girdikçe AI tahmini güncellenir.</small>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Fiyat (USD)</label>
+          <input type="number" step="0.01" inputmode="decimal" lang="en" class="form-control" name="Price" id="createPrice" required />
+        </div>
+        <input type="hidden" name="Description" value="" />
+        <button type="submit" class="btn btn-success">Ekle</button>
+        <a href="/CRUD/Dashboard" class="btn btn-secondary ms-2">Geri</a>
+    </form>
+</div>
+
+<script>
+const ru = document.getElementById('createResidentialUnits');
+const tu = document.getElementById('createTotalUnits');
+const binaKat = document.getElementById('createBinaKategorisi');
+const vergiSin = document.getElementById('createVergiSinifi');
+const predicted = document.getElementById('predictedPrice');
+const priceInput = document.getElementById('createPrice');
+const usePredictedBtn = document.getElementById('usePredictedBtn');
+
+function normalizePriceValue(raw) {
+  if (!raw) return '';
+  const trimmed = raw.trim();
+  const lastSep = Math.max(trimmed.lastIndexOf(','), trimmed.lastIndexOf('.'));
+  if (lastSep === -1) return trimmed.replace(/[^0-9]/g, '');
+  const intPart = trimmed.slice(0, lastSep).replace(/[^0-9]/g, '');
+  const decPart = trimmed.slice(lastSep + 1).replace(/[^0-9]/g, '');
+  return decPart ? `${intPart}.${decPart}` : intPart;
+}
+
+function normalizePriceInput(input) {
+  if (!input) return;
+  const normalized = normalizePriceValue(input.value);
+  const parsed = parseFloat(normalized);
+  if (!isNaN(parsed) && isFinite(parsed)) {
+    input.value = parsed.toFixed(2);
+  }
+}
+
+let predictTimeout;
+function schedulePredict() {
+  clearTimeout(predictTimeout);
+  predictTimeout = setTimeout(async () => {
+    const ruv = parseFloat(ru.value || '0');
+    const tuv = parseFloat(tu.value || '0');
+    const binaKatv = binaKat ? binaKat.value : '';
+    const vergiSinv = vergiSin ? vergiSin.value : '';
+    try {
+      const res = await fetch(`/CRUD/PredictPrice?residentialUnits=${encodeURIComponent(ruv)}&totalUnits=${encodeURIComponent(tuv)}&age=0&buildingClass=${encodeURIComponent(binaKatv)}&taxClass=${encodeURIComponent(vergiSinv)}`);
+      if (!res.ok) return;
+      const data = await res.json();
+      predicted.value = (data.price || 0).toFixed(2);
+    } catch (e) {}
+  }, 250);
+}
+
+if (ru && tu) {
+  ru.addEventListener('input', schedulePredict);
+  tu.addEventListener('input', schedulePredict);
+}
+if (binaKat) binaKat.addEventListener('change', schedulePredict);
+if (vergiSin) vergiSin.addEventListener('change', schedulePredict);
+
+if (usePredictedBtn) {
+  usePredictedBtn.addEventListener('click', () => {
+    if (!predicted || !priceInput) return;
+    const val = predicted.value;
+    if (val !== undefined && val !== null && val !== '') {
+      priceInput.value = val;
+    }
+  });
+}
+
+const formEl = document.querySelector('form');
+if (formEl) {
+  formEl.addEventListener('submit', () => normalizePriceInput(priceInput));
+}
+</script>

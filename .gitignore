@@ -1,0 +1,90 @@
+# Genel
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.swp
+*.swo
+
+# Gizli bilgiler
+*.env
+.env.*
+*.secret
+secrets.json
+
+# .NET / ASP.NET
+bin/
+obj/
+*.user
+*.rsuser
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+
+debug/
+Debug/
+release/
+Release/
+appsettings.Development.json
+appsettings.Local.json
+appsettings.*.json
+
+# NuGet
+*.nupkg
+*.snupkg
+.nuget/
+packages/
+project.lock.json
+project.fragment.lock.json
+
+# Paket yöneticileri / derleme çıktıları
+node_modules/
+bower_components/
+dist/
+build/
+coverage/
+.cache/
+.next/
+out/
+*.tsbuildinfo
+
+# Vite
+.vite/
+
+# Frontend artefaktları
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Veri ve modeller
+ML/**/*.csv
+ML/**/*.tsv
+ML/**/*.parquet
+ML/**/*.pkl
+ML/**/*.joblib
+ML/**/*.h5
+ML/**/*.model
+ML/**/*.onnx
+
+# Docker
+**/node_modules/
+**/npm-debug.log
+
+# OS
+Desktop.ini
+$RECYCLE.BIN/
+
+# Diğer
+*.sqlite
+*.db
+*.bak
+*.mdf
+*.ldf

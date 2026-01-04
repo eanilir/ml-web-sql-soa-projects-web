@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions name="PropertyService"
+             targetNamespace="http://realestate.com/property"
+             xmlns:tns="http://realestate.com/property"
+             xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+             xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+             xmlns="http://schemas.xmlsoap.org/wsdl/">
+
+    <!-- Types -->
+    <types>
+        <xsd:schema targetNamespace="http://realestate.com/property">
+            
+            <!-- Property Type -->
+            <xsd:complexType name="Property">
+                <xsd:sequence>
+                    <xsd:element name="property_id" type="xsd:int"/>
+                    <xsd:element name="title" type="xsd:string"/>
+                    <xsd:element name="description" type="xsd:string" minOccurs="0"/>
+                    <xsd:element name="category_id" type="xsd:int"/>
+                    <xsd:element name="city_id" type="xsd:int"/>
+                    <xsd:element name="district_id" type="xsd:int"/>
+                    <xsd:element name="address" type="xsd:string" minOccurs="0"/>
+                    <xsd:element name="price" type="xsd:decimal"/>
+                    <xsd:element name="area_sqm" type="xsd:decimal" minOccurs="0"/>
+                    <xsd:element name="room_count" type="xsd:int" minOccurs="0"/>
+                    <xsd:element name="bathroom_count" type="xsd:int" minOccurs="0"/>
+                    <xsd:element name="floor_number" type="xsd:int" minOccurs="0"/>
+                    <xsd:element name="building_age" type="xsd:int" minOccurs="0"/>
+                    <xsd:element name="has_parking" type="xsd:boolean"/>
+                    <xsd:element name="has_elevator" type="xsd:boolean"/>
+                    <xsd:element name="status" type="xsd:string"/>
+                    <xsd:element name="owner_id" type="xsd:int"/>
+                    <xsd:element name="view_count" type="xsd:int"/>
+                    <xsd:element name="created_at" type="xsd:dateTime"/>
+                    <xsd:element name="updated_at" type="xsd:dateTime"/>
+                </xsd:sequence>
+            </xsd:complexType>
+
+            <!-- Get Property Request -->
+            <xsd:element name="GetPropertyRequest">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="property_id" type="xsd:int"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <!-- Get Property Response -->
+            <xsd:element name="GetPropertyResponse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="property" type="tns:Property"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <!-- Create Property Request -->
+            <xsd:element name="CreatePropertyRequest">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="title" type="xsd:string"/>
+                        <xsd:element name="description" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="category_id" type="xsd:int"/>
+                        <xsd:element name="city_id" type="xsd:int"/>
+                        <xsd:element name="district_id" type="xsd:int"/>
+                        <xsd:element name="address" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="price" type="xsd:decimal"/>
+                        <xsd:element name="area_sqm" type="xsd:decimal" minOccurs="0"/>
+                        <xsd:element name="room_count" type="xsd:int" minOccurs="0"/>
+                        <xsd:element name="owner_id" type="xsd:int"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <!-- Create Property Response -->
+            <xsd:element name="CreatePropertyResponse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="property" type="tns:Property"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <!-- Update Property Request -->
+            <xsd:element name="UpdatePropertyRequest">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="property_id" type="xsd:int"/>
+                        <xsd:element name="title" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="description" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="price" type="xsd:decimal" minOccurs="0"/>
+                        <xsd:element name="status" type="xsd:string" minOccurs="0"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <!-- Update Property Response -->
+            <xsd:element name="UpdatePropertyResponse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="property" type="tns:Property"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <!-- Get All Properties Response -->
+            <xsd:element name="GetAllPropertiesResponse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="properties" type="tns:Property" maxOccurs="unbounded"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+        </xsd:schema>
+    </types>
+
+    <!-- Messages -->
+    <message name="GetPropertyInput">
+        <part name="parameters" element="tns:GetPropertyRequest"/>
+    </message>
+    <message name="GetPropertyOutput">
+        <part name="parameters" element="tns:GetPropertyResponse"/>
+    </message>
+
+    <message name="CreatePropertyInput">
+        <part name="parameters" element="tns:CreatePropertyRequest"/>
+    </message>
+    <message name="CreatePropertyOutput">
+        <part name="parameters" element="tns:CreatePropertyResponse"/>
+    </message>
+
+    <message name="UpdatePropertyInput">
+        <part name="parameters" element="tns:UpdatePropertyRequest"/>
+    </message>
+    <message name="UpdatePropertyOutput">
+        <part name="parameters" element="tns:UpdatePropertyResponse"/>
+    </message>
+
+    <message name="GetAllPropertiesOutput">
+        <part name="parameters" element="tns:GetAllPropertiesResponse"/>
+    </message>
+
+    <!-- Port Type -->
+    <portType name="PropertyPortType">
+        <operation name="GetProperty">
+            <input message="tns:GetPropertyInput"/>
+            <output message="tns:GetPropertyOutput"/>
+        </operation>
+        <operation name="CreateProperty">
+            <input message="tns:CreatePropertyInput"/>
+            <output message="tns:CreatePropertyOutput"/>
+        </operation>
+        <operation name="UpdateProperty">
+            <input message="tns:UpdatePropertyInput"/>
+            <output message="tns:UpdatePropertyOutput"/>
+        </operation>
+        <operation name="GetAllProperties">
+            <output message="tns:GetAllPropertiesOutput"/>
+        </operation>
+    </portType>
+
+    <!-- Binding -->
+    <binding name="PropertyBinding" type="tns:PropertyPortType">
+        <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+        
+        <operation name="GetProperty">
+            <soap:operation soapAction="GetProperty"/>
+            <input>
+                <soap:body use="literal"/>
+            </input>
+            <output>
+                <soap:body use="literal"/>
+            </output>
+        </operation>
+
+        <operation name="CreateProperty">
+            <soap:operation soapAction="CreateProperty"/>
+            <input>
+                <soap:body use="literal"/>
+            </input>
+            <output>
+                <soap:body use="literal"/>
+            </output>
+        </operation>
+
+        <operation name="UpdateProperty">
+            <soap:operation soapAction="UpdateProperty"/>
+            <input>
+                <soap:body use="literal"/>
+            </input>
+            <output>
+                <soap:body use="literal"/>
+            </output>
+        </operation>
+
+        <operation name="GetAllProperties">
+            <soap:operation soapAction="GetAllProperties"/>
+            <output>
+                <soap:body use="literal"/>
+            </output>
+        </operation>
+    </binding>
+
+    <!-- Service -->
+    <service name="PropertyService">
+        <documentation>SOAP Web Service for Property Management</documentation>
+        <port name="PropertyPort" binding="tns:PropertyBinding">
+            <soap:address location="http://localhost:8001/soap/property"/>
+        </port>
+    </service>
+
+</definitions>
